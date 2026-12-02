@@ -37,7 +37,6 @@ This variable clock generator serves as the timing source for driving multi-flip
 
 ## Bill of Materials (BOM)
 
-*(Update any values below if you used different resistor/capacitor ratings on your board)*
 
 * **IC:** NE555 Timer IC (8-pin DIP)
 * **Power Supply:** $+5\text{ V}$ DC regulated source
