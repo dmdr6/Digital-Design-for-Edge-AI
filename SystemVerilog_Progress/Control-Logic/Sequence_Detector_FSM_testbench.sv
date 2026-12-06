@@ -95,8 +95,8 @@ module tb_sequence_detector_1011;
     send_bit(1'b1, 1'b1);
     
     // Test 5: Overlapping detection
-    // The stream 1011011 contains two overlapping 1011 patterns
-    // The second detection occurs on the final input bit
+    // Continue the input stream to test overlapping sequence detection
+    // The final 1011 pattern is detected on the last input bit
     send_bit(1'b0, 1'b0);
     send_bit(1'b1, 1'b0);
     send_bit(1'b0, 1'b0);
