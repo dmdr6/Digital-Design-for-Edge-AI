@@ -27,10 +27,10 @@ module sequence_detector_mealy (
     next_state = state;
     
     case (state)
-      S0: next_state = serial_in ? S1 : S0;
-      S1: next_state = serial_in ? S1 : S2;
-      S2: next_state = serial_in ? S3 : S0;
-      S3: next_state = serial_in ? S1 : S2;
+      S0:      next_state = state_t'(serial_in ? S1 : S0);
+      S1:      next_state = state_t'(serial_in ? S1 : S2);
+      S2:      next_state = state_t'(serial_in ? S3 : S0);
+      S3:      next_state = state_t'(serial_in ? S1 : S2);
       default: next_state = S0;
     endcase
   end
@@ -69,11 +69,11 @@ module sequence_detector_moore (
     next_state = state;
     
     case (state)
-      S0: next_state = serial_in ? S1 : S0;
-      S1: next_state = serial_in ? S1 : S2;
-      S2: next_state = serial_in ? S3 : S0;
-      S3: next_state = serial_in ? S4 : S2;
-      S4: next_state = serial_in ? S1 : S2;
+      S0:      next_state = state_t'(serial_in ? S1 : S0);
+      S1:      next_state = state_t'(serial_in ? S1 : S2);
+      S2:      next_state = state_t'(serial_in ? S3 : S0);
+      S3:      next_state = state_t'(serial_in ? S4 : S2);
+      S4:      next_state = state_t'(serial_in ? S1 : S2);
       default: next_state = S0;
     endcase
   end
