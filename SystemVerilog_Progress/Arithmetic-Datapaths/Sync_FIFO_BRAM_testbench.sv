@@ -91,3 +91,145 @@ module tb_sync_fifo;
     wr_en = 0;
     rd_en = 0;
     din_sig = 0;
+
+    // Test 1: Reset behavior
+    #2;
+
+    if (empty_sig !== 1'b1 || full_sig !== 1'b0 ||
+        count_sig !== 5'd0) begin
+      $error("FAIL: FIFO reset status");
+      errors++;
+    end
+    else begin
+      $display("PASS: FIFO reset status");
+    end
+
+    @(negedge clk);
+    rst_n = 1;
+
+    // Test 2: Write three values
+    push(8'h11);
+    push(8'h22);
+    push(8'h33);
+
+    if (count_sig !== 5'd3) begin
+      $error("FAIL: Count after three writes");
+      errors++;
+    end
+    else begin
+      $display("PASS: Count after three writes");
+    end
+
+    // Test 3: Read values in FIFO order
+    pop(8'h11);
+    pop(8'h22);
+    pop(8'h33);
+
+    if (empty_sig !== 1'b1 || count_sig !== 5'd0) begin
+      $error("FAIL: FIFO empty status");
+      errors++;
+    end
+    else begin
+      $display("PASS: FIFO empty status");
+    end
+
+    // Test 4: Attempt to read from an empty FIFO
+    @(negedge clk);
+    wr_en = 0;
+    rd_en = 1;
+
+    @(posedge clk);
+    #1;
+
+    if (rd_valid_sig !== 1'b0 || count_sig !== 5'd0) begin
+      $error("FAIL: Empty FIFO read protection");
+      errors++;
+    end
+    else begin
+      $display("PASS: Empty FIFO read protection");
+    end
+
+    // Test 5: Fill all 16 FIFO entries
+    @(negedge clk);
+    rd_en = 0;
+
+    for (i = 0; i < 16; i = i + 1)
+      push(i);
+
+    if (full_sig !== 1'b1 || count_sig !== 5'd16) begin
+      $error("FAIL: FIFO full status");
+      errors++;
+    end
+    else begin
+      $display("PASS: FIFO full status");
+    end
+
+    // Test 6: Attempt to write while FIFO is full
+    @(negedge clk);
+    wr_en = 1;
+    rd_en = 0;
+    din_sig = 8'hEE;
+
+    @(posedge clk);
+    #1;
+
+    if (count_sig !== 5'd16 || full_sig !== 1'b1) begin
+      $error("FAIL: Full FIFO write protection");
+      errors++;
+    end
+    else begin
+      $display("PASS: Full FIFO write protection");
+    end
+
+    // Test 7: Simultaneous read and write while full
+    // Read the oldest value (0) and write a replacement (AA)
+    @(negedge clk);
+    wr_en = 1;
+    rd_en = 1;
+    din_sig = 8'hAA;
+
+    @(posedge clk);
+    #1;
+    if (rd_valid_sig !== 1'b1 || dout_sig !== 8'h00 ||
+        count_sig !== 5'd16) begin
+      $error("FAIL: Simultaneous read/write while full");
+      errors++;
+    end
+    else begin
+      $display("PASS: Simultaneous read/write while full");
+    end
+
+    // Test 8: Verify remaining FIFO order
+    // Expected values: 1 through 15, followed by AA
+    for (i = 1; i < 16; i = i + 1)
+      pop(i);
+
+    pop(8'hAA);
+
+    if (empty_sig !== 1'b1 || count_sig !== 5'd0) begin
+      $error("FAIL: Final FIFO empty status");
+      errors++;
+    end
+    else begin
+      $display("PASS: Final FIFO empty status");
+    end
+
+    // 9. Test summary
+    if (errors == 0)
+      $display("ALL TESTS PASSED");
+    else
+      $display("TESTS FAILED: %0d errors", errors);
+
+    $finish;
+  end
+
+  // 10. Monitor FIFO activity
+  initial begin
+    $monitor(
+      "Time=%0t | WR=%b | RD=%b | DIN=%h | DOUT=%h | COUNT=%0d | FULL=%b | EMPTY=%b | RD_VALID=%b",
+      $time, wr_en, rd_en, din_sig, dout_sig,
+      count_sig, full_sig, empty_sig, rd_valid_sig
+    );
+  end
+
+endmodule
